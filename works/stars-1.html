@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接住星星 v1.0</title>
+<style>
+body{background:#14102f;color:#fff;text-align:center;font:16px sans-serif}
+canvas{display:block;background:#252050;width:min(95vw,55vh,380px);margin:12px auto;touch-action:none;border:2px solid #b7aaff}
+button{padding:9px 24px;background:pink;border:0;color:#29204e;font:inherit;cursor:pointer}
+</style>
+<h2>✦ 接住星星 ✦</h2>
+<p>左右方向键或拖动篮子 · 20 秒挑战</p>
+<canvas width="360" height="420"></canvas>
+<button>开始游戏</button>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),btn=document.querySelector('button')
+let x=180,score=0,stars=[],start,last,next,left=false,right=false
+onkeydown=e=>{if(e.key==='ArrowLeft')left=true;if(e.key==='ArrowRight')right=true}
+onkeyup=e=>{if(e.key==='ArrowLeft')left=false;if(e.key==='ArrowRight')right=false}
+onblur=()=>left=right=false
+canvas.onpointerdown=canvas.onpointermove=e=>{x=e.offsetX*360/canvas.clientWidth}
+function draw(seconds){
+ ctx.clearRect(0,0,360,420)
+ ctx.fillStyle='#988bcc'
+ for(let n=1;n<55;n++)ctx.fillRect(n*173%360,n*n*43%420,2,2)
+ ctx.fillStyle='#ffbdd6'
+ ctx.fillRect(x-33,380,66,7);ctx.fillRect(x-27,387,54,16)
+ ctx.fillStyle='#ffe296';ctx.font='22px sans-serif'
+ for(const s of stars)ctx.fillText('★',s.x-11,s.y)
+ ctx.font='16px monospace';ctx.fillText('★ '+score+'                 '+seconds+'s',14,26)
+}
+function frame(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t
+ x=Math.max(33,Math.min(327,x+(right-left)*330*dt))
+ if(t>=next){stars.push({x:20+320*Math.random(),y:0});next=t+590}
+ stars=stars.filter(s=>{
+ s.y+=dt*205
+ if(s.y>=380&&s.y<401&&Math.abs(s.x-x)<35){score++;return false}
+ return s.y<450
+ })
+ const seconds=Math.max(0,Math.ceil(20-(t-start)/1000))
+ draw(seconds)
+ if(seconds)requestAnimationFrame(frame)
+ else{btn.disabled=false;btn.textContent='接住了 '+score+' 颗 · 再来一次'}
+}
+btn.onclick=()=>{btn.disabled=true;btn.textContent='收集中…';score=0;stars=[];start=next=last=performance.now();requestAnimationFrame(frame)}
+draw(20)
+</script></html>
