@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMid slice">
+<defs>
+<path id="spark" d="M-1-6h2v4h1v1h4v2H2v1H1v4h-2V2h-1V1h-4v-2h4v-1h1Z"/>
+<linearGradient id="trail"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffc6ff" stop-opacity=".7"/><stop offset="1" stop-color="#d5bbff" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="#fff5cf"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="3.0s" begin="-0.0s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(779 76) scale(0.22)"/>
+<use href="#spark" transform="translate(298 55) scale(0.22)"/>
+<use href="#spark" transform="translate(1400 9) scale(0.7)"/>
+<use href="#spark" transform="translate(1253 28) scale(0.22)"/>
+<use href="#spark" transform="translate(791 51) scale(1)"/>
+<use href="#spark" transform="translate(880 48) scale(0.22)"/>
+<use href="#spark" transform="translate(359 68) scale(0.22)"/>
+<use href="#spark" transform="translate(120 36) scale(0.5)"/>
+<use href="#spark" transform="translate(800 199) scale(0.3)"/>
+<use href="#spark" transform="translate(611 60) scale(0.22)"/>
+<use href="#spark" transform="translate(1395 65) scale(0.22)"/>
+<use href="#spark" transform="translate(878 30) scale(0.7)"/>
+</g>
+<g fill="#ffd8ff"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="3.51s" begin="-0.86s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(103 59) scale(0.22)"/>
+<use href="#spark" transform="translate(25 113) scale(0.3)"/>
+<use href="#spark" transform="translate(790 133) scale(0.22)"/>
+<use href="#spark" transform="translate(299 14) scale(0.22)"/>
+<use href="#spark" transform="translate(22 39) scale(0.22)"/>
+<use href="#spark" transform="translate(1200 58) scale(0.5)"/>
+<use href="#spark" transform="translate(691 10) scale(0.22)"/>
+<use href="#spark" transform="translate(186 42) scale(0.22)"/>
+<use href="#spark" transform="translate(1120 12) scale(0.3)"/>
+<use href="#spark" transform="translate(1115 58) scale(0.22)"/>
+<use href="#spark" transform="translate(875 25) scale(1)"/>
+<use href="#spark" transform="translate(1202 45) scale(0.5)"/>
+</g>
+<g fill="#dafaff"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="4.02s" begin="-1.72s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(99 21) scale(0.22)"/>
+<use href="#spark" transform="translate(1193 16) scale(0.3)"/>
+<use href="#spark" transform="translate(839 68) scale(0.22)"/>
+<use href="#spark" transform="translate(1049 19) scale(0.7)"/>
+<use href="#spark" transform="translate(763 123) scale(0.22)"/>
+<use href="#spark" transform="translate(1259 92) scale(0.3)"/>
+</g>
+<g fill="#fff5cf"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="4.53s" begin="-2.58s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(902 36) scale(0.5)"/>
+<use href="#spark" transform="translate(1304 80) scale(0.22)"/>
+<use href="#spark" transform="translate(127 14) scale(1)"/>
+<use href="#spark" transform="translate(1033 96) scale(0.22)"/>
+<use href="#spark" transform="translate(1341 67) scale(0.22)"/>
+<use href="#spark" transform="translate(836 138) scale(0.22)"/>
+<use href="#spark" transform="translate(778 151) scale(0.22)"/>
+<use href="#spark" transform="translate(771 43) scale(0.7)"/>
+<use href="#spark" transform="translate(545 15) scale(0.22)"/>
+<use href="#spark" transform="translate(118 52) scale(0.7)"/>
+</g>
+<g fill="#ffd8ff"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="5.04s" begin="-3.44s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(351 38) scale(0.5)"/>
+<use href="#spark" transform="translate(39 20) scale(0.22)"/>
+<use href="#spark" transform="translate(45 98) scale(0.22)"/>
+<use href="#spark" transform="translate(598 44) scale(1)"/>
+<use href="#spark" transform="translate(1165 79) scale(0.22)"/>
+<use href="#spark" transform="translate(296 30) scale(0.22)"/>
+<use href="#spark" transform="translate(1153 83) scale(0.3)"/>
+<use href="#spark" transform="translate(939 44) scale(0.22)"/>
+<use href="#spark" transform="translate(799 158) scale(0.22)"/>
+<use href="#spark" transform="translate(729 33) scale(0.22)"/>
+</g>
+<g fill="#dafaff"><animate attributeName="opacity" values=".1;.98;.15;.1" dur="5.55s" begin="-4.3s" repeatCount="indefinite"/>
+<use href="#spark" transform="translate(1098 40) scale(0.5)"/>
+<use href="#spark" transform="translate(1304 29) scale(0.22)"/>
+<use href="#spark" transform="translate(347 64) scale(0.22)"/>
+<use href="#spark" transform="translate(41 59) scale(0.5)"/>
+<use href="#spark" transform="translate(185 52) scale(0.22)"/>
+<use href="#spark" transform="translate(1229 75) scale(0.3)"/>
+<use href="#spark" transform="translate(1348 15) scale(0.22)"/>
+<use href="#spark" transform="translate(907 147) scale(0.7)"/>
+<use href="#spark" transform="translate(630 24) scale(0.22)"/>
+</g>
+<g transform="translate(965 5)"><g opacity="0">
+<animateTransform attributeName="transform" type="translate" values="0 0;-275 133;-275 133" keyTimes="0;.12;1" dur="13s" begin="1s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;.95;0;0" keyTimes="0;.026;.065;.12;1" dur="13s" begin="1s" repeatCount="indefinite"/>
+<path d="M0-2L155 0 0 2Z" fill="url(#trail)" transform="rotate(-26)"/>
+<use href="#spark" fill="white"/></g></g>
+<g transform="translate(700 0)"><g opacity="0">
+<animateTransform attributeName="transform" type="translate" values="0 0;-180 87;-180 87" keyTimes="0;.12;1" dur="13s" begin="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;.95;0;0" keyTimes="0;.026;.065;.12;1" dur="13s" begin="7s" repeatCount="indefinite"/>
+<path d="M0-2L155 0 0 2Z" fill="url(#trail)" transform="rotate(-26)"/>
+<use href="#spark" fill="white"/></g></g>
+</svg>

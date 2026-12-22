@@ -21,6 +21,103 @@ setInterval(age,30000)
 function rows(list){
  return list.map(x=>`<button class="row" data-index="${all.indexOf(x)}"><time>${dots(x.date)}</time><small class="${x.kind}">${({collection:'收藏馆',history:'网站历史',works:'作品'}[x.kind]||pages[x.kind])}</small><span>${esc(x.title)}</span><b>›</b></button>`).join('')||'<p>还没有留下记录。</p>'
 }
+// 坐标以原画中 (1610,250) 右下方的二倍像素为基准。
+// 沿曲线分段采样，再从发根向发梢依次转动，保留卷曲的弧度。
+function breeze(hero){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const canvas=document.createElement('canvas')
+ canvas.width=376;canvas.height=280
+ canvas.setAttribute('aria-hidden','true')
+ canvas.style.cssText='position:absolute;pointer-events:none;z-index:-1;image-rendering:pixelated'
+ hero.append(canvas)
+ const ctx=canvas.getContext('2d')
+ const locks=[]
+ function lock(width,phase,...points){
+  const steps=[]
+  let [x,y]=points
+  for(let i=2;i<points.length;i+=6){
+   const [a,b,c,d,e,f]=points.slice(i,i+6),x0=x,y0=y
+   for(let j=1;j<=36;j++){
+    const t=j/36,q=1-t
+    const nx=x0*q**3+3*a*q*q*t+3*c*q*t*t+e*t**3
+    const ny=y0*q**3+3*b*q*q*t+3*d*q*t*t+f*t**3
+    steps.push([nx-x,ny-y]);x=nx;y=ny
+   }
+  }
+  locks.push({width,phase,points,steps})
+ }
+ // 上层细发、中部发束和下层卷发，迎风的一侧有淡紫色反光。
+ lock(5,.8,241,153,357,240,458,101,569,190,593,209,610,198,616,188)
+ lock(16,.1,212,191,356,243,444,136,549,221,602,264,565,320,536,308)
+ lock(4,.45,286,204,405,232,526,134,590,250,604,280,588,300,577,303)
+ lock(24,1.3,215,238,364,283,448,209,531,311,559,346,532,392,508,390)
+ lock(6,1.55,305,260,472,269,462,348,556,345,592,344,597,323,597,314)
+ lock(30,2,182,277,305,307,401,239,479,351,520,410,463,446,441,438)
+ lock(12,2.5,222,290,352,317,421,324,416,412,415,461,372,484,353,467)
+ lock(4,2.85,212,302,326,322,402,394,345,464,325,490,298,493,293,481)
+ let frame=0,last=-100,visible=false
+ function draw(ms){
+  frame=requestAnimationFrame(draw)
+  if(ms-last<40)return
+  last=ms
+  const t=ms*.001
+  const gust=.55+.24*Math.sin(t*1.17)+.17*Math.sin(t*.68+.5)
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  for(const {width,phase,points,steps} of locks){
+   let [x,y]=points
+   const top=[],bottom=[]
+   for(let i=0;i<steps.length;i++){
+    const u=i/steps.length,[dx,dy]=steps[i]
+    const bend=u*(gust*(.47*Math.sin(t*2.26-4*u-phase)+.12*Math.sin(t*4.1-6*u-phase))-.14)
+    const vx=dx*Math.cos(bend)-dy*Math.sin(bend),vy=dy*Math.cos(bend)+dx*Math.sin(bend)
+    x+=vx;y+=vy
+    const w=.62*width*Math.sin(Math.PI*u)**.68*(1-.65*u)/Math.hypot(vx,vy)
+    top.push([(x+vy*w)/2,(y-vx*w)/2])
+    bottom.push([(x-vy*w)/2,(y+vx*w)/2])
+   }
+   ctx.beginPath()
+   for(const p of top)ctx.lineTo(...p)
+   for(const p of bottom.reverse())ctx.lineTo(...p)
+   ctx.closePath();ctx.fillStyle='#100838';ctx.fill()
+   ctx.beginPath()
+   for(let i=3;i<top.length-4;i++){
+    const [a,b]=top[i],[c,d]=bottom[bottom.length-1-i]
+    ctx.lineTo(.82*a+.18*c,.82*b+.18*d)
+   }
+   ctx.strokeStyle=width>8?'#30186a':'#241251';ctx.lineWidth=width>8?1:.5;ctx.stroke()
+   if(width>8){
+    ctx.beginPath()
+    for(let i=10;i<top.length-10;i++){
+     const [a,b]=top[i],[c,d]=bottom[bottom.length-1-i]
+     ctx.lineTo(.42*a+.58*c,.42*b+.58*d)
+    }
+    ctx.strokeStyle='#221152';ctx.lineWidth=1;ctx.stroke()
+   }
+  }
+ }
+ function layout(){
+  // 与背景 cover 和窄屏裁切共用同一套定位参数。
+  const style=getComputedStyle(hero),w=hero.clientWidth,h=hero.clientHeight
+  const pos=style.backgroundPosition.split(',').pop().trim().split(' ').map(parseFloat)
+  const size=style.backgroundSize.split(',').pop().trim()
+  const scale=size==='cover'?Math.max(w/2172,h/724):parseFloat(size.split(' ')[1])/724
+  canvas.style.left=((w-2172*scale)*pos[0]/100+1610*scale)+'px'
+  canvas.style.top=((h-724*scale)*pos[1]/100+250*scale)+'px'
+  canvas.style.width=canvas.width*scale+'px'
+  canvas.style.height=canvas.height*scale+'px'
+ }
+ function toggle(){
+  cancelAnimationFrame(frame)
+  canvas.hidden=reduced.matches
+  if(visible&&!reduced.matches)frame=requestAnimationFrame(draw)
+ }
+ const resize=new ResizeObserver(layout)
+ const viewport=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;toggle()})
+ resize.observe(hero);viewport.observe(hero)
+ reduced.addEventListener('change',toggle)
+ return ()=>{resize.disconnect();viewport.disconnect();cancelAnimationFrame(frame);reduced.removeEventListener('change',toggle)}
+}
+let stopBreeze
 function home(){
  const p=data.profile
  return `<div class="hero"><div class="wrap">
@@ -30,6 +127,7 @@ function home(){
  <div class="dates">${icon('calendar',18)} 建立于 ${dots(p.since)} <em></em> ${icon('heart',17)} 已存在 <strong id="age"></strong> 天</div>
  </div></div>
  <div class="wrap grid">
+ ${p.greeting?.trim()?panel('致偶然路过的你','mail',`<p>${esc(p.greeting)}</p><div class="stamp" aria-hidden="true">${icon('star',34)}<br>No.⑨</div>`,'greeting'):''}
  ${panel('关于我','heart',`<button id="avatar" aria-label="摸摸头像">${p.avatar?`<img src="${esc(p.avatar)}" alt="头像">`:icon('cat',72)}</button><h3>${esc(p.name)} <i>✦</i></h3><p>${esc(p.bio)}</p>`,'about')}
  ${panel('最近更新','folder',rows(all.slice(0,5))+'<button id="more">查看全部更新 →</button>','updates')}
  ${panel('时光机','clock',`<button class="jump" id="random">${icon('dice',26)}随机一篇日记</button><button class="jump" id="onDay">${icon('calendar',25)}历史上的今天</button><button class="jump" id="letter">${icon('mail',26)}十年后的信</button>`,'machine')}
@@ -67,6 +165,7 @@ function entry(x){
  </article>`
 }
 function render(){
+ stopBreeze?.();stopBreeze=null
  modal.close();toggleMenu(false)
  const [,key,year]=location.hash.split(/[#/]/)
  const id=Object.hasOwn(pages,key)?key:'home'
@@ -74,6 +173,7 @@ function render(){
  document.title=(id==='home'?'':pages[id]+' · ')+'互联网遗迹 No.⑨'
  if(id==='home'){
  $('#main').innerHTML=home();age();guestbook()
+ stopBreeze=breeze($('.hero'))
  $('#avatar').onclick=()=>show(icon('cat',68)+'<p>喵！你找到了屋顶上的第九颗星。</p>')
  $('#nine').onclick=()=>show(icon('star',40)+'<p>不要用现在的审美，抹去过去的自己。</p>')
  $('#more').onclick=()=>show('<h3>全部更新</h3>'+rows(all))

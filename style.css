@@ -117,3 +117,15 @@ footer{font-size:12px}
 @media(max-width:600px){
 .hero{background-image:radial-gradient(1px 1px at 15% 5%,#fff,transparent),radial-gradient(1px 1px at 65% 11%,#d2c1ff,transparent),linear-gradient(0deg,#100f29,transparent 16%,transparent 62%,#100c46 82%),linear-gradient(90deg,#13114647,transparent 66%),url(assets/sky.png);background-size:97px 53px,136px 71px,cover,cover,auto 310px;background-position:center,center,center,center,84% bottom;background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat}
 }
+
+/* 原画保持静止，透明动图只覆盖天空。 */
+.hero{position:relative;isolation:isolate;overflow:clip}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:url(assets/starlight.svg) center/cover no-repeat}
+.greeting{grid-column:1/-1}
+.greeting .inside{position:relative;padding:20px 135px 20px 32px;background:linear-gradient(110deg,#30294c,#201e40 76%)}
+.greeting p{white-space:pre-wrap;line-height:2;letter-spacing:.025em;margin:0}
+.greeting p::first-line{color:#ffcee6;font-weight:bold}
+.stamp{position:absolute;top:28px;right:35px;transform:rotate(9deg);text-align:center;padding:11px 12px;background:#403665;border:2px dashed #b6a0e8;box-shadow:0 0 0 4px #403665;color:#ffd6ed;font:700 17px/1.6 Georgia}
+@media(max-width:1050px){.stamp{display:none}.greeting .inside{padding:18px 22px}}
+@media(max-width:760px){.hero::before{background-position:55% center}.greeting .inside{padding:14px 17px}.greeting p{font-size:15px;line-height:1.85}}
+@media(prefers-reduced-motion:reduce){.hero::before{background:none}.eyebrow{animation:none}}
