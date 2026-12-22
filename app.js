@@ -112,7 +112,7 @@ async function play(path){
  try{await audio.play()}catch{show('无法播放，请检查音乐文件。')}
 }
 $('#music').onclick=()=>play()
-audio.onended=()=>play()
+audio.onended=()=>{if(tracks.length)play()}
 audio.onplay=audio.onpause=()=>{
  $('#music span').textContent=audio.paused?'音乐 OFF':'音乐 ON'
  $('#music').setAttribute('aria-pressed',!audio.paused)
@@ -122,7 +122,10 @@ $('#computer').innerHTML=icon('pc',34)
 async function init(){
  data=window.snapshot||await (await fetch('data/museum.json')).json()
  all=Object.keys(symbols).flatMap(kind=>data[kind].map(x=>({...x,kind}))).sort((a,b)=>b.date.localeCompare(a.date))
- tracks=data.collection.map(x=>x.audio).filter(Boolean)
+ const music=data.profile.music
+ tracks=music==='off'?[]:music?[music]:data.collection.map(x=>x.audio).filter(Boolean)
+ $('#music').hidden=music==='off'
+ if(music==='off')$('#music').style.display='none'
  render();window.onhashchange=render
 }
 init().catch(error=>{console.error(error);$('#main').innerHTML='<p class="wrap">请按 README 启动本地服务器并检查 data/museum.json，也可直接打开 archive/v1/index.html 浏览初版。</p>'})
