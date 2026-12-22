@@ -141,7 +141,9 @@ function guestbook(){
  const form=$('#guest'),notes=$('#notes')
  // 公开数据只有馆长审核后的纯文本，待审记录不会从接收接口返回。
  const profile=data.profile
- for(const x of profile.guestMessages||[]){
+ function drawThreads(rows){
+ const fragment=document.createDocumentFragment()
+ for(const x of rows){
   const thread=document.createElement('div')
   thread.className='guestThread'
   function append(container,tag,text){
@@ -160,9 +162,24 @@ function guestbook(){
    append(reply,'p',x.reply.text)
    thread.append(reply)
   }
-  notes.append(thread)
+  fragment.append(thread)
  }
+ notes.replaceChildren(fragment)
+ }
+ const local=profile.guestMessages||[]
+ drawThreads(local)
  if(profile.guestEndpoint){
+  // 手机审核的留言由云端单独保存，普通发布不会覆盖它们。
+  fetch(profile.guestEndpoint+'/published',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+   .then(r=>{if(!r.ok)throw Error();return r.json()})
+   .then(({rows})=>{
+    const live=new Map(rows.map(m=>[m.id,m]))
+    drawThreads([...rows,...local.filter(m=>!live.has(m.id))].sort((a,b)=>b.date.localeCompare(a.date)))
+   }).catch(()=>{
+    const notice=document.createElement('small')
+    notice.textContent='云端留言暂时无法读取，请稍后刷新。'
+    notes.append(notice)
+   })
   const receipt=$('#receipt')
   if(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:'){
    receipt.textContent='本地预览不会发送留言。'
