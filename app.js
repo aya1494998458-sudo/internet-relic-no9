@@ -135,16 +135,32 @@ function home(){
  <form id="guest"><input aria-label="昵称" placeholder="昵称" maxlength="18"><input aria-label="留言" required maxlength="300" placeholder="在这里留下一句话吧…"><button class="btn">${data.profile.guestEndpoint?"提交审核":"留下足迹"}</button></form><p id="receipt" role="status"></p><div id="notes" aria-live="polite"></div>`,'board')}
  </div>`
 }
-// 仅在浏览器本地读写留言，用户输入只作为纯文本插入
+// 留言及回复按同一条记录展示，正文只作为纯文本插入。
 function guestbook(){
  const key=location.pathname+'museum-guest-v1'
  const form=$('#guest'),notes=$('#notes')
  // 公开数据只有馆长审核后的纯文本，待审记录不会从接收接口返回。
  const profile=data.profile
  for(const x of profile.guestMessages||[]){
-  const p=document.createElement('p')
-  p.textContent=x.date+'　'+x.name+'　'+x.text
-  notes.append(p)
+  const thread=document.createElement('div')
+  thread.className='guestThread'
+  function append(container,tag,text){
+   const el=document.createElement(tag)
+   el.textContent=text
+   container.append(el)
+  }
+  append(thread,'b',x.name)
+  append(thread,'time',x.date)
+  append(thread,'p',x.text)
+  if(x.reply){
+   const reply=document.createElement('div')
+   reply.className='ownerReply'
+   append(reply,'b','↳ 馆长回复')
+   append(reply,'time',x.reply.date)
+   append(reply,'p',x.reply.text)
+   thread.append(reply)
+  }
+  notes.append(thread)
  }
  if(profile.guestEndpoint){
   const receipt=$('#receipt')
@@ -167,10 +183,12 @@ function guestbook(){
   }
   return
  }
+ const demo=document.createElement('div')
+ notes.append(demo)
  try{
  let list=JSON.parse(localStorage.getItem(key)||'[]')
- function paint(){notes.replaceChildren();for(const x of list){
- const p=document.createElement('p');p.textContent=x.date+'　'+x.name+'　'+x.text;notes.append(p)
+ function paint(){demo.replaceChildren();for(const x of list){
+ const p=document.createElement('p');p.textContent=x.date+'　'+x.name+'　'+x.text;demo.append(p)
  }}
  paint()
  form.onsubmit=e=>{
@@ -179,7 +197,7 @@ function guestbook(){
  const next=[{name:form[0].value.trim()||'过客',text:form[1].value.trim(),date:today()},...list]
  try{localStorage.setItem(key,JSON.stringify(next));list=next;form.reset();paint()}catch{show('本地存储不可用，留言未保存。')}
  }
- }catch{notes.textContent='本地存储不可用。';form.hidden=true}
+ }catch{demo.textContent='本地存储不可用。';form.hidden=true}
 }
 function entry(x){
  return `<article><time>${dots(x.date)}　${esc(x.category||pages[x.kind])} ${x.age!=null?' · '+esc(x.age)+' 岁':''}</time>

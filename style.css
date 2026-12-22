@@ -58,6 +58,11 @@ small.diary{background:#314471;color:#bacfff}
 .jump:after{content:'›';margin-left:auto}
 .jump:hover,.btn:hover,#music:hover{background:#45406e;transform:translateY(-1px)}
 .board{grid-column:1/-1}
+.guestThread{border-top:1px dashed #625985;padding:18px 0 10px;margin-top:14px;overflow-wrap:anywhere}
+.guestThread time{margin-left:12px;font-size:13px}
+.guestThread p{white-space:pre-wrap;color:#ece8ff;line-height:1.85}
+.ownerReply{margin:12px 0 0 clamp(10px,3vw,36px);padding:12px 16px 8px;background:#302c50;border-left:3px solid var(--pink);border-radius:0 6px 6px 0}
+.ownerReply b{color:var(--pink);font-size:14px}
 #guest{gap:12px;margin:14px 0}
 input{padding:7px 12px;border-radius:5px;background:#15142c;border:1px solid var(--line);width:20%}
 input+input{flex:1}
