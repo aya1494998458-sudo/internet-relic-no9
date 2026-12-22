@@ -1,11 +1,13 @@
 {
   "profile": {
-    "name": "九号馆长",
-    "avatar": "",
-    "bio": "一个喜欢旧网页、像素画和夏夜星空的互联网旅人。",
-    "welcome": "欢迎来到我的小小世界",
+    "name": "饮冰室主人",
+    "avatar": "assets/uploads/d8fd8b188df93c35ead2ad76a719082d.webp",
+    "bio": "一只喜欢旧网页、像素画和夏夜星空的互联网冰精。",
+    "welcome": "欢迎来到雾之湖",
     "greeting": "你好，偶然来到这里的陌生人。\n我不知道你来自哪里，也不知道你打开这个网页时是哪一年。\n这里没有什么了不起的东西，只是一个普通人在2026年开始收集的回忆。\n如果这个网站已经很久没有更新了，也不用在意。至少在某个时刻，我曾经很认真地建造过这里。\n祝你今天过得开心。⑨(ᗜᴗᗜ)⑨",
-    "since": "2026-12-21"
+    "since": "2026-12-21",
+    "music": "",
+    "guestEndpoint": "https://museum-no9-inbox.internet-relic-no9.workers.dev"
   },
   "letter": {
     "open": "2036-12-21",

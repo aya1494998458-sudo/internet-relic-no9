@@ -131,14 +131,42 @@ function home(){
  ${panel('关于我','heart',`<button id="avatar" aria-label="摸摸头像">${p.avatar?`<img src="${esc(p.avatar)}" alt="头像">`:icon('cat',72)}</button><h3>${esc(p.name)} <i>✦</i></h3><p>${esc(p.bio)}</p>`,'about')}
  ${panel('最近更新','folder',rows(all.slice(0,5))+'<button id="more">查看全部更新 →</button>','updates')}
  ${panel('时光机','clock',`<button class="jump" id="random">${icon('dice',26)}随机一篇日记</button><button class="jump" id="onDay">${icon('calendar',25)}历史上的今天</button><button class="jump" id="letter">${icon('mail',26)}十年后的信</button>`,'machine')}
- ${panel('访客留言','chat',`<p>本地演示 · 仅保存在当前浏览器，其他访客和站长都收不到。</p>
- <form id="guest"><input aria-label="昵称" placeholder="昵称" maxlength="18"><input aria-label="留言" required maxlength="300" placeholder="在这里留下一句话吧…"><button class="btn">留下足迹</button></form><div id="notes" aria-live="polite"></div>`,'board')}
+ ${panel('访客留言','chat',`<p>${data.profile.guestEndpoint?"留言将送到馆长的私有收件箱，审核通过并发布后才会显示。请勿填写个人隐私。":"本地演示 · 仅保存在当前浏览器，其他访客和站长都收不到。"}</p>
+ <form id="guest"><input aria-label="昵称" placeholder="昵称" maxlength="18"><input aria-label="留言" required maxlength="300" placeholder="在这里留下一句话吧…"><button class="btn">${data.profile.guestEndpoint?"提交审核":"留下足迹"}</button></form><p id="receipt" role="status"></p><div id="notes" aria-live="polite"></div>`,'board')}
  </div>`
 }
 // 仅在浏览器本地读写留言，用户输入只作为纯文本插入
 function guestbook(){
  const key=location.pathname+'museum-guest-v1'
  const form=$('#guest'),notes=$('#notes')
+ // 公开数据只有馆长审核后的纯文本，待审记录不会从接收接口返回。
+ const profile=data.profile
+ for(const x of profile.guestMessages||[]){
+  const p=document.createElement('p')
+  p.textContent=x.date+'　'+x.name+'　'+x.text
+  notes.append(p)
+ }
+ if(profile.guestEndpoint){
+  const receipt=$('#receipt')
+  if(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:'){
+   receipt.textContent='本地预览不会发送留言。'
+   form.hidden=true
+   return
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   const name=form[0].value.trim()||'过客',text=form[1].value.trim()
+   if(!text||form[2].disabled)return
+   form[2].disabled=true;receipt.textContent='正在提交…'
+   try{
+    const response=await fetch(profile.guestEndpoint+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,text}),credentials:'omit',signal:AbortSignal.timeout(15000)})
+    if(response.status===201){form.reset();receipt.textContent='留言已收到，等待馆长审核。'}
+    else receipt.textContent=response.status===429?'留言太快了，请稍后再试。':'未能提交，文字已保留，请稍后再试。'
+   }catch{receipt.textContent='无法确认是否收到，文字已保留，请稍后再试。'}
+   finally{form[2].disabled=false}
+  }
+  return
+ }
  try{
  let list=JSON.parse(localStorage.getItem(key)||'[]')
  function paint(){notes.replaceChildren();for(const x of list){
