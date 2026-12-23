@@ -1,0 +1,67 @@
+.sea{max-width:1120px;margin-top:28px}
+.coast{position:relative;overflow:hidden;background:#19163f;border-radius:10px;box-shadow:0 6px #080720;border:1px solid #7772b3;height:clamp(390px,38vw,510px)}
+.coast canvas{width:100%;height:100%;image-rendering:pixelated;position:absolute;inset:0}
+.seaCopy{position:absolute;inset:0 auto 0 0;padding:5% 6%;width:53%;background:linear-gradient(90deg,#100c32e0,transparent);text-shadow:1px 2px 2px #0a0b2b}
+.seaCopy h1{font-size:clamp(32px,4vw,56px);margin:8px 0 18px}
+.seaCopy p{color:#f8ecff;line-height:2;max-width:27em;letter-spacing:.05em}
+.seaCopy small{color:#ffcfdf;background:transparent;letter-spacing:.15em;padding:0}
+#motion{position:absolute;top:12px;right:12px;font-size:13px;background:#16143da8}
+.seaActions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;align-items:center}
+.seaActions .btn,.postForm .btn{padding:10px 16px;min-height:44px}
+.seaActions .mainBtn,.postForm button[type=submit]{background:#ffbfdd;color:#2e1842;border-color:#fff0fd;font-weight:bold}
+.glass{width:clamp(66px,8vw,110px);position:absolute;bottom:12%;right:21%;animation:bob 4.6s infinite ease-in-out;transform:rotate(28deg);filter:drop-shadow(0 0 12px #7cffffa6);border:0}
+.glass svg,.relief svg{width:100%;height:auto;image-rendering:pixelated}
+.glass.pick{animation:lift .95s both ease-out}
+.glass.cast{animation:drift 2.3s both ease-out}
+@keyframes bob{0%,100%{transform:translateY(3px) rotate(30deg)}50%{transform:translateY(-7px) rotate(19deg)}}
+@keyframes lift{to{transform:translateY(-95px) scale(1.5);opacity:0}}
+@keyframes drift{0%{opacity:1;transform:translate(0,25px) rotate(25deg)}100%{transform:translate(-70px,-100px) scale(.12) rotate(56deg);opacity:0}}
+.sea.still .glass{animation:none}
+.marineStats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:14px}
+.marineStats strong{display:block;font:25px monospace}
+.marineStats span{font-size:14px;color:#d5ceed}
+.sea .panel{margin:20px 0}
+.sea .inside{padding:22px}
+.sea #seaStatus{color:var(--pink)}
+.postForm{display:grid;gap:12px;margin-top:14px}
+.postForm input:not([type=checkbox]),.postForm textarea,.postForm select{display:block;width:100%;border:1px solid #676095;border-radius:6px;background:#14132e;color:inherit;font:inherit;padding:9px;min-width:0}
+.postForm input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#fdc3e1}
+.postForm small,.board small{white-space:normal;background:none;color:#c7c1eb}
+.postForm button:disabled,.sea button:disabled,#guest button:disabled{opacity:.55;cursor:default}
+.relief{float:right;width:56px;margin-left:12px;transform:rotate(12deg)}
+.sea .letterText{white-space:pre-wrap;line-height:2}
+.sea .postMeta{font-size:14px;color:#b9dfef;overflow-wrap:anywhere}
+#guest:has(.challenge){flex-wrap:wrap}
+.challenge{flex-basis:100%;min-width:0}
+.board .btn{white-space:normal}
+@media(min-width:1051px){nav{gap:clamp(14px,1.55vw,26px)}}
+@media(max-width:800px){
+.seaCopy{width:100%;padding:35px 20px 0;background:linear-gradient(180deg,#10103088,transparent 74%)}
+.seaCopy small{font-size:10px}.seaCopy p{font-size:14px;max-width:70%;line-height:1.75}
+.coast{height:480px}.glass{bottom:12%;right:17%}.seaCopy h1{font-size:32px}
+.seaActions{gap:8px;margin:16px 0}.seaActions .btn{font-size:14px;padding:8px 10px}
+.marineStats{grid-template-columns:1fr 1fr}.sea .inside{padding:15px}
+#motion{font-size:11px;top:6px;right:6px}
+}
+@media(max-width:480px){.seaCopy p{max-width:86%;font-size:13px}.seaCopy .seaActions{position:absolute;left:16px;bottom:5px;margin:0 0 14px}.seaCopy{padding-top:40px}.seaCopy .btn{font-size:13px}.glass{bottom:21%;right:24%}.coast{height:510px}}
+
+
+/* 留言簿使用单独的路由，首页入口不主动请求留言。 */
+.guestLink{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:15px;padding:16px;color:#d4cdf5;background:#262345;border:1px dashed #9087c3;border-radius:8px;font-size:14px}
+.guestLink span{font-size:17px;color:var(--pink);font-weight:bold}
+.visitors{margin-top:30px;max-width:920px}
+.guestIntro{background:linear-gradient(90deg,#120e3adb 0%,#171240a1 54%,transparent),url(sky.png) center 54%/cover;border:1px solid #756ca4;border-radius:10px;padding:32px 4%}
+.guestIntro h1{font-size:clamp(30px,4vw,44px);margin:8px 0}
+.guestIntro .eyebrow{font-size:12px}
+.guestIntro p{max-width:64%;color:#fff}
+.visitors .board{margin-top:22px}
+.visitors .inside{padding:20px 4%}
+.visitors #guest:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto}
+.visitors #guest input{width:100%;grid-column:1;max-width:260px}
+.visitors textarea{grid-column:1/-1;resize:vertical;background:#15142c;color:#f7f3ff;border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;width:100%}
+.visitors .challenge{grid-column:1/-1}
+.visitors #guest button{grid-column:2;grid-row:1;justify-content:center;min-height:44px}
+.visitors .guestThread:first-child{border:0;padding-top:0;margin-top:0}
+.visitors .footprints .btn{margin:15px 0}
+@media(max-width:650px){.guestLink{flex-wrap:wrap;gap:8px;text-align:center}.guestIntro{padding:24px 16px;background-position:67% center}.guestIntro p{font-size:14px}.visitors #guest:not([hidden]){gap:8px}.visitors #guest input{min-width:0;font-size:14px}.visitors .inside{padding:16px}.visitors #guest button{padding:6px 10px}}
+@media(min-width:1051px) and (max-width:1200px){nav{gap:12px;font-size:14px}}

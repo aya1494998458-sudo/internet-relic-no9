@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const pages={home:'首页',capsule:'时间胶囊',birthday:'生日档案',collection:'我的收藏馆',works:'作品陈列室',diary:'拾荒日记',history:'网站历史'}
+const pages={home:'首页',sea:'赛博漂流瓶',capsule:'时间胶囊',birthday:'生日档案',collection:'我的收藏馆',works:'作品陈列室',diary:'拾荒日记',history:'网站历史',guestbook:'访客留言'}
 const symbols={capsule:'clock',birthday:'heart',collection:'star',works:'game',diary:'book',history:'pc'}
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const dots=s=>s.replaceAll('-','.')
@@ -131,9 +131,30 @@ function home(){
  ${panel('关于我','heart',`<button id="avatar" aria-label="摸摸头像">${p.avatar?`<img src="${esc(p.avatar)}" alt="头像">`:icon('cat',72)}</button><h3>${esc(p.name)} <i>✦</i></h3><p>${esc(p.bio)}</p>`,'about')}
  ${panel('最近更新','folder',rows(all.slice(0,5))+'<button id="more">查看全部更新 →</button>','updates')}
  ${panel('时光机','clock',`<button class="jump" id="random">${icon('dice',26)}随机一篇日记</button><button class="jump" id="onDay">${icon('calendar',25)}历史上的今天</button><button class="jump" id="letter">${icon('mail',26)}十年后的信</button>`,'machine')}
- ${panel('访客留言','chat',`<p>${data.profile.guestEndpoint?"留言将送到馆长的私有收件箱，审核通过并发布后才会显示。请勿填写个人隐私。":"本地演示 · 仅保存在当前浏览器，其他访客和站长都收不到。"}</p>
- <form id="guest"><input aria-label="昵称" placeholder="昵称" maxlength="18"><input aria-label="留言" required maxlength="300" placeholder="在这里留下一句话吧…"><button class="btn">${data.profile.guestEndpoint?"提交审核":"留下足迹"}</button></form><p id="receipt" role="status"></p><div id="notes" aria-live="polite"></div>`,'board')}
+ <a href="#guestbook" class="guestLink">${icon('chat',28)}<span>访客留言簿</span>翻阅留言，或写下你来过的痕迹　→</a>
  </div>`
+}
+// 旧馆长室和云端可能为同一份留言分配过不同编号和时区日期。
+// 每条云端记录最多对应一条本地副本，保留来源数据不变。
+function joinThreads(local,live){
+ const remaining=local.slice()
+ for(const item of live){
+  let i=remaining.findIndex(m=>m.id===item.id)
+  if(i<0)i=remaining.findIndex(m=>m.name===item.name&&m.text===item.text&&m.reply?.text===item.reply?.text&&Math.abs(Date.parse(m.date)-Date.parse(item.date))<=86400000)
+  if(i>=0)remaining.splice(i,1)
+ }
+ return [...live,...remaining].sort((a,b)=>b.date.localeCompare(a.date))
+}
+function guestPage(){
+ const online=!window.snapshot&&(office.endpoint||data.profile.guestEndpoint)
+ $('#main').innerHTML=`<div class="wrap page visitors">
+ <div class="guestIntro"><div class="eyebrow">✦　GUEST BOOK　✦</div>
+ <h1>访客留言簿</h1><p>你好，路过的旅人。愿你在这里，留下今天的一个小小坐标。</p></div>
+ ${panel('写下留言','mail',`<p>${online?'留言由馆长审核后公开，可能长期保存。请勿填写真实姓名、地址或电话。':'本地演示 · 只保存在当前浏览器，站长和其他访客收不到。'}</p>
+ <form id="guest"><input aria-label="昵称" placeholder="昵称（可匿名）" maxlength="18"><textarea aria-label="留言" required maxlength="300" rows="3" placeholder="在这里留下一句话吧…"></textarea><button class="btn">${online?'提交审核':'留下足迹'}</button></form><p id="receipt" role="status"></p>`,'board')}
+ ${panel('旅人的足迹','chat','<div id="notes" aria-live="polite"></div>','board footprints')}
+ </div>`
+ guestbook()
 }
 // 留言及回复按同一条记录展示，正文只作为纯文本插入。
 function guestbook(){
@@ -168,18 +189,28 @@ function guestbook(){
  }
  const local=profile.guestMessages||[]
  drawThreads(local)
- if(profile.guestEndpoint){
-  // 手机审核的留言由云端单独保存，普通发布不会覆盖它们。
-  fetch(profile.guestEndpoint+'/published',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
-   .then(r=>{if(!r.ok)throw Error();return r.json()})
-   .then(({rows})=>{
-    const live=new Map(rows.map(m=>[m.id,m]))
-    drawThreads([...rows,...local.filter(m=>!live.has(m.id))].sort((a,b)=>b.date.localeCompare(a.date)))
-   }).catch(()=>{
-    const notice=document.createElement('small')
-    notice.textContent='云端留言暂时无法读取，请稍后刷新。'
-    notes.append(notice)
-   })
+ if(office.endpoint&&!window.snapshot)return postBoard(form,drawThreads)
+ if(profile.guestEndpoint&&!window.snapshot){
+  // 仅进入留言页时读取。
+  const more=document.createElement('button')
+  more.className='btn'
+  notes.after(more)
+  more.onclick=async()=>{
+   if(more.disabled)return
+   more.disabled=true;more.textContent='正在翻阅…'
+   try{
+    const res=await fetch(profile.guestEndpoint+'/published',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+    if(!res.ok)throw Error()
+    const {rows}=await res.json()
+    drawThreads(joinThreads(local,rows))
+    if(!notes.children.length)notes.textContent='还没有公开留言。'
+    more.remove()
+   }catch{
+    more.textContent='暂时无法读取，点此重试'
+    more.disabled=false
+   }
+  }
+  more.click()
   const receipt=$('#receipt')
   if(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:'){
    receipt.textContent='本地预览不会发送留言。'
@@ -228,14 +259,14 @@ function entry(x){
  </article>`
 }
 function render(){
- stopBreeze?.();stopBreeze=null
+ stopBreeze?.();stopBreeze=null;stopSea?.();stopSea=null
  modal.close();toggleMenu(false)
  const [,key,year]=location.hash.split(/[#/]/)
  const id=Object.hasOwn(pages,key)?key:'home'
  $('#nav').innerHTML=Object.entries(pages).map(([k,name])=>`<a href="#${k}" ${id===k?'aria-current="page"':''}>${name}</a>`).join('')
  document.title=(id==='home'?'':pages[id]+' · ')+'互联网遗迹 No.⑨'
- if(id==='home'){
- $('#main').innerHTML=home();age();guestbook()
+ if(id==='guestbook'){guestPage()}else if(id==='sea'){seaPage()}else if(id==='home'){
+ $('#main').innerHTML=home();age()
  stopBreeze=breeze($('.hero'))
  $('#avatar').onclick=()=>show(icon('cat',68)+'<p>喵！你找到了屋顶上的第九颗星。</p>')
  $('#nine').onclick=()=>show(icon('star',40)+'<p>不要用现在的审美，抹去过去的自己。</p>')
